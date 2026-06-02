@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ma Trận Định Mệnh & Kết Nối Tối Cao</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    body {
+      background-color: #05050d;
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-serif { font-family: 'Playfair Display', serif; }
+    .mystic-glow { box-shadow: 0 0 20px rgba(212, 175, 55, 0.15); }
+    .glow-button {
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glow-button:hover {
+      box-shadow: 0 0 25px rgba(212, 175, 55, 0.8);
+      transform: translateY(-2px);
+    }
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out, padding 0.3s ease;
+    }
+    .accordion-item.active .accordion-content {
+      max-height: 600px;
+      padding: 1rem 0;
+    }
+    .accordion-item .chevron { transition: transform 0.3s ease; }
+    .accordion-item.active .chevron { transform: rotate(180deg); }
+    svg text { user-select: none; font-family: system-ui, -apple-system, sans-serif; }
+    .node-circle { transition: all 0.3s ease; cursor: pointer; }
+    .node-circle:hover { fill: #e5c158; stroke-width: 3px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- Header -->
+  <header class="border-b border-gray-800 bg-black bg-opacity-40 backdrop-blur-md sticky top-0 z-50 px-4 py-4">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl text-yellow-500 font-serif font-bold">✧ MatrixDestiny</span>
+      </div>
+      <div class="flex bg-gray-900 p-1 rounded-xl border border-gray-800">
+        <button id="modePersonal" class="px-5 py-2 rounded-lg text-sm font-semibold transition-all bg-gradient-to-r from-yellow-600 to-yellow-700 text-white shadow-md">
+          Ma Trận Cá Nhân
+        </button>
+        <button id="modeCouple" class="px-5 py-2 rounded-lg text-sm font-semibold transition-all text-gray-400 hover:text-white">
+          Ma Trận Cặp Đôi
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Box -->
+  <main class="flex-grow flex items-center justify-center px-4 py-8">
+    
+    <!-- SECTION 1: INPUT FORM -->
+    <section id="formSection" class="w-full max-w-xl">
+      <div class="text-center mb-8">
+        <h1 id="formTitle" class="text-3xl md:text-4xl font-bold text-white mb-3 font-serif">Ma Trận Định Vị & Thấu Hiểu</h1>
+        <p id="formDesc" class="text-gray-400 text-sm md:text-base">Mổ xẻ sâu sắc bản thân thông qua các trục cốt lõi của Bản Ngã và 22 nguồn năng lượng Vũ Trụ.</p>
+      </div>
+
+      <div class="bg-gradient-to-b from-gray-900 to-black p-6 md:p-8 rounded-2xl border border-gray-800 mystic-glow shadow-2xl">
+        <div id="personalInputs" class="space-y-5">
+          <div>
+            <label class="block text-gray-300 text-xs font-semibold uppercase tracking-wider mb-2">Họ và tên đầy đủ</label>
+            <input type="text" id="pName" class="w-full px-4 py-3 bg-gray-950 border border-gray-800 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-yellow-500 transition-all text-sm placeholder-gray-600" placeholder="Nhập tên của bạn..."/>
+          </div>
+          <div>
+            <label class="block text-gray-300 text-xs font-semibold uppercase tracking-wider mb-2">Ngày tháng năm sinh</label>
+            <input type="date" id="pDob" class="w-full px-4 py-3 bg-gray-950 border border-gray-800 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-yellow-500 transition-all text-sm"/>
+          </div>
+        </div>
+
+        <div id="coupleInputs" class="space-y-5 hidden">
+          <div class="p-4 bg-gray-950 bg-opacity-50 rounded-xl border border-gray-800/60 space-y-4">
+            <h3 class="text-xs font-bold text-yellow-500 uppercase tracking-widest border-b border-gray-800 pb-2">Đối Tác A (Bạn)</h3>
+            <div>
+              <label class="block text-gray-400 text-xs mb-1">Tên Người A</label>
+              <input type="text" id="cAName" class="w-full px-3 py-2 bg-gray-900 border border-gray-800 rounded-lg text-white text-sm" placeholder="Nhập tên người thứ nhất..."/>
+            </div>
+            <div>
+              <label class="block text-gray-400 text-xs mb-1">Ngày sinh Người A</label>
+              <input type="date" id="cADob" class="w-full px-3 py-2 bg-gray-900 border border-gray-800 rounded-lg text-white text-sm"/>
+            </div>
+          </div>
+
+          <div class="p-4 bg-gray-950 bg-opacity-50 rounded-xl border border-gray-800/60 space-y-4">
+            <h3 class="text-xs font-bold text-purple-400 uppercase tracking-widest border-b border-gray-800 pb-2">Đối Tác B (Đối Phương)</h3>
+            <div>
+              <label class="block text-gray-400 text-xs mb-1">Tên Người B</label>
+              <input type="text" id="cBName" class="w-full px-3 py-2 bg-gray-900 border border-gray-800 rounded-lg text-white text-sm" placeholder="Nhập tên người thứ hai..."/>
+            </div>
+            <div>
+              <label class="block text-gray-400 text-xs mb-1">Ngày sinh Người B</label>
+              <input type="date" id="cBDob" class="w-full px-3 py-2 bg-gray-900 border border-gray-800 rounded-lg text-white text-sm"/>
+            </div>
+          </div>
+        </div>
+
+        <button id="btnSubmit" class="w-full mt-6 py-4 bg-gradient-to-r from-yellow-600 to-yellow-700 hover:from-yellow-500 hover:to-yellow-600 text-white font-bold rounded-xl glow-button tracking-wider text-sm transition-all uppercase">
+          Kích Hoạt Bản Đồ Ma Trận
+        </button>
+      </div>
+    </section>
+
+    <!-- SECTION 2: RESULTS PRESENTATION -->
+    <section id="resultSection" class="w-full max-w-6xl hidden flex flex-col lg:flex-row gap-8 items-start">
+      
+      <!-- Chart Left Side Area -->
+      <div class="w-full lg:w-5/12 flex flex-col items-center sticky top-24 bg-gray-900 bg-opacity-20 p-4 rounded-2xl border border-gray-900 backdrop-blur-sm">
+        <h2 id="resultHeading" class="text-xl font-bold font-serif text-white mb-1 text-center">Bản Đồ Số Phận Định Mệnh</h2>
+        <p id="resultSubheading" class="text-xs text-yellow-500 tracking-wide font-medium mb-4 text-center">Cấu trúc hình học Ma Trận đầy đủ tất cả các con số</p>
+        
+        <div class="w-full max-w-[420px] aspect-square relative">
+          <svg id="matrixSvg" viewBox="0 0 400 400" class="w-full h-full">
+            <defs>
+              <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
+            <g stroke="#262938" stroke-width="1">
+              <line x1="200" y1="50" x2="200" y2="350" />
+              <line x1="50" y1="200" x2="350" y2="200" />
+            </g>
+
+            <g stroke-width="1.2">
+              <line x1="94" y1="94" x2="306" y2="306" stroke="#8b5cf6" stroke-dasharray="2,2"/>
+              <line x1="306" y1="94" x2="94" y2="306" stroke="#f43f5e" stroke-dasharray="2,2"/>
+            </g>
+
+            <rect x="94" y="94" width="212" height="212" fill="none" stroke="#a855f7" stroke-width="1.5" opacity="0.7" transform="rotate(45 200 200)"/>
+            <rect x="94" y="94" width="212" height="212" fill="none" stroke="#d4af23" stroke-width="1.5" opacity="0.6"/>
+
+            <circle cx="200" cy="200" r="150" fill="none" stroke="#1e2235" stroke-dasharray="3,4" stroke-width="1.5"/>
+
+            <line x1="200" y1="200" x2="200" y2="350" stroke="#4b5563" stroke-width="1" stroke-dasharray="2,2" />
+            <line x1="200" y1="200" x2="350" y2="200" stroke="#4b5563" stroke-width="1" stroke-dasharray="2,2" />
+            <line x1="200" y1="350" x2="350" y2="200" stroke="#e5c158" stroke-width="1.2" stroke-dasharray="2,2"/>
+
+            <!-- AGE LABELS -->
+            <text x="200" y="26" fill="#a855f7" font-size="9" text-anchor="middle" font-weight="bold">20 tuổi</text>
+            <text x="378" y="203" fill="#ef4444" font-size="9" text-anchor="start" font-weight="bold">40 tuổi</text>
+            <text x="200" y="382" fill="#10b981" font-size="9" text-anchor="middle" font-weight="bold">60 tuổi</text>
+            <text x="22" y="203" fill="#3b82f6" font-size="9" text-anchor="end" font-weight="bold">0 tuổi</text>
+
+            <text x="80" y="84" fill="#cbd5e1" font-size="8" font-weight="bold">10 tuổi</text>
+            <text x="320" y="84" fill="#cbd5e1" font-size="8" font-weight="bold">30 tuổi</text>
+            <text x="320" y="322" fill="#cbd5e1" font-size="8" font-weight="bold">50 tuổi</text>
+            <text x="80" y="322" fill="#cbd5e1" font-size="8" font-weight="bold">70 tuổi</text>
+
+            <!-- NODES PLACEMENT -->
+            <circle cx="50" cy="200" r="14" fill="#111322" stroke="#3b82f6" stroke-width="2" class="node-circle"/>
+            <text id="svgNodeA" x="50" y="200" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <circle cx="200" cy="50" r="14" fill="#111322" stroke="#a855f7" stroke-width="2" class="node-circle"/>
+            <text id="svgNodeB" x="200" y="50" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <circle cx="350" cy="200" r="14" fill="#111322" stroke="#ef4444" stroke-width="2" class="node-circle"/>
+            <text id="svgNodeC" x="350" y="200" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <circle cx="200" cy="350" r="14" fill="#111322" stroke="#10b981" stroke-width="2" class="node-circle"/>
+            <text id="svgNodeD" x="200" y="350" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <circle cx="94" cy="94" r="12" fill="#111322" stroke="#d4af23" stroke-width="1.5"/>
+            <text id="svgNode10" x="94" y="94" fill="#e2e8f0" font-size="9" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <circle cx="306" cy="94" r="12" fill="#111322" stroke="#d4af23" stroke-width="1.5"/>
+            <text id="svgNode30" x="306" y="94" fill="#e2e8f0" font-size="9" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <circle cx="306" cy="306" r="12" fill="#111322" stroke="#d4af23" stroke-width="1.5"/>
+            <text id="svgNode50" x="306" y="306" fill="#e2e8f0" font-size="9" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <circle cx="94" cy="306" r="12" fill="#111322" stroke="#d4af23" stroke-width="1.5"/>
+            <text id="svgNode70" x="94" y="306" fill="#e2e8f0" font-size="9" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <!-- Mốc lẻ lẻ -->
+            <circle cx="108" cy="135" r="9" fill="#111322" stroke="#64748b" stroke-width="1"/>
+            <text id="svgNode5" x="108" y="135" fill="#94a3b8" font-size="8" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <circle cx="135" cy="108" r="9" fill="#111322" stroke="#64748b" stroke-width="1"/>
+            <text id="svgNode15" x="135" y="108" fill="#94a3b8" font-size="8" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <circle cx="265" cy="108" r="9" fill="#111322" stroke="#64748b" stroke-width="1"/>
+            <text id="svgNode25" x="265" y="108" fill="#94a3b8" font-size="8" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <circle cx="292" cy="135" r="9" fill="#111322" stroke="#64748b" stroke-width="1"/>
+            <text id="svgNode35" x="292" y="135" fill="#94a3b8" font-size="8" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <circle cx="292" cy="265" r="9" fill="#111322" stroke="#64748b" stroke-width="1"/>
+            <text id="svgNode45" x="292" y="265" fill="#94a3b8" font-size="8" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <circle cx="265" cy="292" r="9" fill="#111322" stroke="#64748b" stroke-width="1"/>
+            <text id="svgNode55" x="265" y="292" fill="#94a3b8" font-size="8" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <circle cx="135" cy="292" r="9" fill="#111322" stroke="#64748b" stroke-width="1"/>
+            <text id="svgNode65" x="135" y="292" fill="#94a3b8" font-size="8" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <circle cx="108" cy="265" r="9" fill="#111322" stroke="#64748b" stroke-width="1"/>
+            <text id="svgNode75" x="108" y="265" fill="#94a3b8" font-size="8" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <!-- Trục Nội tâm & Cung -->
+            <circle cx="238" cy="238" r="10" fill="#111322" stroke="#cbd5e1" stroke-width="1"/>
+            <text id="svgNodeLineBase" x="238" y="238" fill="#fff" font-size="8" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <circle cx="248" cy="275" r="11" fill="#111322" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="248" y="275" fill="#f43f5e" font-size="9" text-anchor="middle" dominant-baseline="central">❤️</text>
+            
+            <circle cx="232" cy="295" r="9" fill="#111322" stroke="#e2e8f0" stroke-width="1"/>
+            <text id="svgNodeLoveMid" x="232" y="295" fill="#fff" font-size="8" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <circle cx="265" cy="285" r="9" fill="#111322" stroke="#e2e8f0" stroke-width="1"/>
+            <text id="svgNodeLoveEnd" x="265" y="285" fill="#fff" font-size="8" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <circle cx="275" cy="248" r="11" fill="#111322" stroke="#10b981" stroke-width="1.5"/>
+            <text x="275" y="248" fill="#10b981" font-size="9" text-anchor="middle" dominant-baseline="central">💲</text>
+
+            <circle cx="295" cy="232" r="9" fill="#111322" stroke="#e2e8f0" stroke-width="1"/>
+            <text id="svgNodeMoneyMid" x="295" y="232" fill="#fff" font-size="8" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <circle cx="285" cy="265" r="9" fill="#111322" stroke="#e2e8f0" stroke-width="1"/>
+            <text id="svgNodeMoneyEnd" x="285" y="265" fill="#fff" font-size="8" text-anchor="middle" dominant-baseline="central">?</text>
+
+            <!-- Node E (TÂM MA TRẬN) -->
+            <circle cx="200" cy="200" r="18" fill="#111322" stroke="#eab308" stroke-width="2.5" filter="url(#glow)" class="node-circle"/>
+            <text id="svgNodeE" x="200" y="200" fill="#eab308" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central">?</text>
+          </svg>
+        </div>
+        <button id="btnBack" class="mt-4 text-xs text-gray-400 hover:text-white underline transition-all">← Nhập lại thông tin khác</button>
+      </div>
+
+      <!-- Accordion Container -->
+      <div id="accordionContainer" class="w-full lg:w-7/12 space-y-6"></div>
+    </section>
+  </main>
+
+  <footer class="border-t border-gray-900 bg-black bg-opacity-60 text-center py-4 text-xs text-gray-500">
+    © 2026 Quy luật Cung số Vạn vật — Hệ thống Ma Trận Định Mệnh Cá Nhân Hóa Toàn Diện.
+  </footer>
+
+  <script>
+    // KHO DỮ LIỆU ĐỊNH NGHĨA ARCANA ĐỘC LẬP (TỪ 1 ĐẾN 22) KHÔNG TRÙNG LẶP
+    const arcanaDatabase = {
+      1: {
+        keywords: "Nhà Khởi Xướng / Cái Tôi Chủ Động",
+        desc: "Sở hữu luồng năng lượng tiên phong, mạnh mẽ và độc lập. Thích tự vạch lối đi riêng, ghét bị áp đặt và có khát vọng làm chủ cực lớn.",
+        loveStyle: "Thích sự chủ động, rõ ràng. Trong tình cảm cần có không gian riêng để tôn trọng cái tôi, rất sợ cảm giác bị kiểm soát hoặc hạ thấp vị thế."
+      },
+      2: {
+        keywords: "Nữ Tư Tế / Trực Giác & Thấu Cảm",
+        desc: "Năng lượng của thế giới nội tâm, bí ẩn và trực giác nhạy bén. Có khả năng đọc vị người khác rất nhanh nhưng dễ rơi vào trạng thái lưỡng lự, giấu kín cảm xúc.",
+        loveStyle: "Khao khát sợi dây thần giao cách cảm. Yêu rất sâu và nhạy cảm, dễ bị tổn thương âm thầm bởi những hành động vô tâm nhỏ nhặt."
+      },
+      3: {
+        keywords: "Nữ Hoàng / Sinh Trưởng & Sáng Tạo",
+        desc: "Đại diện cho tính nữ, óc thẩm mỹ cao, sự sung túc và khả năng thu hút tài lộc tự nhiên. Luôn muốn chăm sóc, nuôi dưỡng môi trường xung quanh mình.",
+        loveStyle: "Tình yêu gắn liền với sự chiều chuộng, lãng mạn, thích chăm chút ngoại hình và mong muốn một mối quan hệ ngọt ngào, tràn ngập năng lượng vun vén."
+      },
+      4: {
+        keywords: "Hoàng Đế / Kỷ Luật & Vững Chãi",
+        desc: "Mang tính nam mạnh mẽ, tư duy quản trị, thiết lập cấu trúc và trật tự an toàn. Rất thực tế, có trách nhiệm nhưng đôi khi bảo thủ.",
+        loveStyle: "Tìm kiếm cam kết lâu dài, che chở tốt và làm chỗ dựa vững chắc cho đối phương. Tuy nhiên, dễ kiểm soát và yêu cầu đối phương tuân theo nguyên tắc."
+      },
+      5: {
+        keywords: "Thầy Tế / Tri Thức & Truyền Thống",
+        desc: "Năng lượng của người thầy, thích học hỏi sâu sắc, gìn giữ đạo đức và các giá trị cốt lõi. Có xu hướng giải thích mọi việc bằng lý luận.",
+        loveStyle: "Gắn kết dựa trên sự hòa hợp về mặt tri thức và nhân sinh quan. Cần đối phương tôn trọng các ranh giới đạo đức và tư tưởng của mình."
+      },
+      6: {
+        keywords: "Người Tình / Hòa Hợp & Lựa Chọn",
+        desc: "Năng lượng hướng đến vẻ đẹp toàn mỹ, sự hòa hợp tuyệt đối trong các mối quan hệ xã hội. Rất sợ sự cô độc nhưng dễ lý tưởng hóa mọi chuyện.",
+        loveStyle: "Đặt tình cảm làm trọng tâm cuộc đời. Dễ yêu say đắm nhưng cũng cực kỳ dễ thất vọng sụp đổ nếu đối phương lộ ra những khuyết điểm không như kỳ vọng."
+      },
+      7: {
+        keywords: "Chiến Xa / Mục Tiêu & Tốc Độ",
+        desc: "Năng lượng của một chiến binh kiên cường, hành động nhanh để chinh phục đích đến. Luôn tiến về phía trước và có tính cạnh tranh rất cao.",
+        loveStyle: "Thích cùng đối phương thúc đẩy nhau tiến bộ, cùng đạt thành tích cao. Tuy nhiên, dễ xảy ra va chạm cái tôi do ai cũng muốn giành quyền kiểm soát."
+      },
+      8: {
+        keywords: "Sức Mạnh / Sự Cân Bằng & Nhân Quả",
+        desc: "Tư duy minh bạch, sòng phẳng, phân định rõ ràng đúng sai. Sống có trách nhiệm và luôn tìm kiếm sự cân bằng công bằng trong cuộc sống.",
+        loveStyle: "Cần một mối quan hệ cực kỳ rõ ràng, không mập mờ, sòng phẳng cả về tình cảm lẫn trách nhiệm thực tế để duy trì sự lâu bền."
+      },
+      9: {
+        keywords: "Ẩn Sĩ / Chi Chiêm Nghiệm & Độc Lập",
+        desc: "Sự thông thái ẩn sâu. Cần những khoảng không gian cô độc để suy ngẫm, tự chữa lành và nâng cấp tư duy mà không muốn bị ai làm phiền.",
+        loveStyle: "Yêu lặng thầm và bền bỉ. Đòi hỏi đối phương phải cực kỳ thấu hiểu và tôn trọng những mốc thời gian họ muốn thu mình lại vào thế giới riêng."
+      },
+      10: {
+        keywords: "Bánh Xe Số Phận / May Mắn Định Mệnh",
+        desc: "Dòng chảy linh hoạt của vũ trụ. Cuộc đời hay gặp những bước ngoặt bất ngờ, có quý nhân phù hộ khi đi đúng tần số tích cực.",
+        loveStyle: "Tin vào nhân duyên và sự đưa đẩy của định mệnh. Các mối quan hệ thường đến hoặc đi một cách rất ngẫu nhiên, bất ngờ cấu thành bước ngoặt lớn."
+      },
+      11: {
+        keywords: "Sức Mạnh / Nội Lực Dồi Dào",
+        desc: "Năng lượng thể chất và tinh thần vô cùng mạnh mẽ, tiềm lực tiềm ẩn lớn nhưng cần học cách kiểm soát sự nóng nảy của bản thân.",
+        loveStyle: "Yêu cuồng nhiệt, mãnh liệt và đầy đam mê. Tuy nhiên, điểm nghẽn là dễ bùng nổ các cuộc chiến thắng - thua mang tính tự ái cá nhân."
+      },
+      12: {
+        keywords: "Người Treo / Góc Nhìn Khác Biệt",
+        desc: "Sở hữu thế giới quan độc đáo, nhìn nhận mọi việc lộn ngược so với đám đông. Sẵn sàng hy sinh, phụng sự và thấu hiểu nỗi đau của người khác.",
+        loveStyle: "Sẵn sàng chịu thiệt thòi, hy sinh vô điều kiện cho người mình thích. Rất cần lập ranh giới rõ ràng để không biến mình thành nạn nhân tổn thương."
+      },
+      13: {
+        keywords: "Tái Sinh / Chuyển Hóa Mãnh Liệt",
+        desc: "Năng lượng mang tính cách mạng. Sẵn sàng đập đi xây lại, chấm dứt những cái cũ kỹ, lỗi thời để mở đường cho một chương mới rực rỡ hơn.",
+        loveStyle: "Mối quan hệ thường trải qua các giai đoạn lột xác biến động lớn (chia tay rồi quay lại, hoặc ngắt kết nối hẳn) để rũ bỏ hoàn toàn thói xấu cũ."
+      },
+      14: {
+        keywords: "Tiết Độ / Dòng Chảy Chữa Lành",
+        desc: "Sự chừng mực, hòa hợp, nghệ thuật dịu mát. Có khả năng cân bằng cảm xúc cực tốt và kết nối linh hồn mượt mà với vạn vật.",
+        loveStyle: "Tìm kiếm sự nhường nhịn, bình yên, nhẹ nhàng. Không thích những kịch tính (drama) ghen tuông, hướng tới sự đồng điệu tâm hồn sâu sắc."
+      },
+      15: {
+        keywords: "Ác Quỷ / Sức Hút & Thao Túng",
+        desc: "Sức hút cá nhân cực kỳ mãnh liệt, thấu hiểu tường tận mảng tối tâm lý. Nhạy bén với tiền bạc, vật chất và các ham muốn vật lý.",
+        loveStyle: "Tạo ra một lực hút quyến rũ không thể cưỡng lại, cuồng nhiệt nhưng đi kèm với bóng tối của sự chiếm hữu, ích kỷ và ghen tuông độc hại."
+      },
+      16: {
+        keywords: "Tòa Tháp / Thức Tỉnh Đột Ngột",
+        desc: "Năng lượng phá vỡ các cấu trúc ảo tưởng sai lầm. Mang lại những sự kiện bất ngờ nhằm ép buộc bản thân phải nhìn thẳng vào sự thật để thức tỉnh.",
+        loveStyle: "Dễ gặp phải những cú sốc ngắt kết nối đột ngột để đánh vỡ lớp mặt nạ tự lừa dối, từ đó giúp nhìn nhận rõ giá trị đích thực của bản thân."
+      },
+      17: {
+        keywords: "Ngôi Sao / Hy Vọng & Tỏa Sáng",
+        desc: "Sở hữu tài năng thiên bẩm, năng lượng truyền cảm hứng mạnh mẽ, hướng tới những lý tưởng cao đẹp và được mọi người chú ý.",
+        loveStyle: "Mối quan hệ mang tính chữa lành, đẹp đẽ giống như một nguồn cảm hứng lớn. Hai người coi nhau là ngôi sao may mắn để cùng tiến lên."
+      },
+      18: {
+        keywords: "Mặt Trăng / Tiềm Thức & Ảo Ảnh",
+        desc: "Sức mạnh của trực giác tâm linh sâu dày, luật hấp dẫn biến nỗi sợ hoặc mong muốn sâu kín nhất thành hiện thực vật chất. Dễ suy diễn bế tắc.",
+        loveStyle: "Kết nối tâm linh cực kỳ đậm nét. Nỗi sợ bị bỏ rơi hay sự nghi ngờ ẩn giấu trong đầu bạn sẽ ngay lập tức định hình tiêu cực lên mối quan hệ."
+      },
+      19: {
+        keywords: "Mặt Trời / Hào Quang Tích Cực",
+        desc: "Tràn đầy năng lượng ấm áp, sự hào phóng, vui vẻ và thành công rõ rệt. Có khả năng dẫn dắt và đem lại hạnh phúc cho tập thể.",
+        loveStyle: "Tình yêu ngập tràn ánh nắng và sự tự hào. Mối quan hệ mang lại sự may mắn, thịnh vượng và tiếng cười thuần khiết cho cả hai bên."
+      },
+      20: {
+        keywords: "Phán Xét / Nghiệp Quả Gia Đạo",
+        desc: "Năng lượng thức tỉnh dòng tộc, nhìn nhận lại quá khứ để chuyển hóa tổn thương cũ. Có sứ mệnh lớn lao với gia đình hoặc nghiệp quả tiền kiếp.",
+        loveStyle: "Mối duyên nợ sâu dày từ tiền kiếp. Hai người gặp lại nhau để giải quyết dứt điểm các bài học nợ nần cảm xúc chưa trọn vẹn từ trước."
+      },
+      21: {
+        keywords: "The World / Thế Giới Vượt Giới Hạn",
+        desc: "Tư duy vĩ mô, tự do toàn cầu, kết thúc một chu kỳ trọn vẹn để bước lên nấc thang mới. Thích hợp môi trường rộng lớn, không biên giới.",
+        loveStyle: "Giúp nhau mở rộng thế giới quan, vượt qua mọi ranh giới khoảng cách địa lý hoặc định kiến xã hội để chữa lành tâm hồn cho nhau."
+      },
+      22: {
+        keywords: "Chàng Khờ / Tự Do Tối Thượng",
+        desc: "Linh hồn thuần khiết không vướng bận xiềng xích vật chất. Lạc quan, vô tư đón nhận cuộc sống, ghét mọi sự ràng buộc giam cầm.",
+        loveStyle: "Yêu một cách vô tư, vui vẻ như trẻ nhỏ, không đặt nặng áp lực tương lai quá mức. Thích cùng nhau trải nghiệm những điều mới lạ."
+      }
+    };
+
+    // Hàm toán tử rút gọn năng lượng (Thần số học Ma trận)
+    function reduceNumber(num) {
+      if (num <= 0) return 22;
+      while (num > 22) {
+        let sum = 0; let temp = num;
+        while (temp > 0) { sum += temp % 10; temp = Math.floor(temp / 10); }
+        num = sum;
+      }
+      return num;
+    }
+
+    function calculateMatrix(dobString) {
+      const parts = dobString.split("-");
+      if (parts.length !== 3) return null;
+      const year = parseInt(parts[0]); const month = parseInt(parts[1]); const day = parseInt(parts[2]);
+      const A = reduceNumber(day); const B = reduceNumber(month); const C = reduceNumber(year);
+      const D = reduceNumber(A + B + C); const E = reduceNumber(A + B + C + D);
+      const N10 = reduceNumber(A + B); const N30 = reduceNumber(B + C); const N50 = reduceNumber(C + D); const N70 = reduceNumber(D + A);
+      const N5 = reduceNumber(A + N10); const N15 = reduceNumber(N10 + B); const N25 = reduceNumber(B + N30); const N35 = reduceNumber(N30 + C);
+      const N45 = reduceNumber(C + N50); const N55 = reduceNumber(N50 + D); const N65 = reduceNumber(D + N70); const N75 = reduceNumber(N70 + A);
+      const LineBase = reduceNumber(D + E); const LoveMid = reduceNumber(LineBase + D); const LoveEnd = reduceNumber(LineBase + LoveMid);
+      const MoneyMid = reduceNumber(LineBase + C); const MoneyEnd = reduceNumber(LineBase + MoneyMid);
+      return { A, B, C, D, E, N10, N30, N50, N70, N5, N15, N25, N35, N45, N55, N65, N75, LineBase, LoveMid, LoveEnd, MoneyMid, MoneyEnd };
+    }
+
+    let currentMode = "personal";
+    const modePersonalBtn = document.getElementById("modePersonal");
+    const modeCoupleBtn = document.getElementById("modeCouple");
+    const personalInputs = document.getElementById("personalInputs");
+    const coupleInputs = document.getElementById("coupleInputs");
+    const formTitle = document.getElementById("formTitle");
+    const formDesc = document.getElementById("formDesc");
+    const btnSubmit = document.getElementById("btnSubmit");
+    const formSection = document.getElementById("formSection");
+    const resultSection = document.getElementById("resultSection");
+    const btnBack = document.getElementById("btnBack");
+    const accordionContainer = document.getElementById("accordionContainer");
+
+    modePersonalBtn.addEventListener("click", () => {
+      currentMode = "personal";
+      modePersonalBtn.className = "px-5 py-2 rounded-lg text-sm font-semibold transition-all bg-gradient-to-r from-yellow-600 to-yellow-700 text-white shadow-md";
+      modeCoupleBtn.className = "px-5 py-2 rounded-lg text-sm font-semibold transition-all text-gray-400 hover:text-white";
+      personalInputs.classList.remove("hidden"); coupleInputs.classList.add("hidden");
+      formTitle.textContent = "Ma Trận Định Vị & Thấu Hiểu";
+    });
+
+    modeCoupleBtn.addEventListener("click", () => {
+      currentMode = "couple";
+      modeCoupleBtn.className = "px-5 py-2 rounded-lg text-sm font-semibold transition-all bg-gradient-to-r from-yellow-600 to-yellow-700 text-white shadow-md";
+      modePersonalBtn.className = "px-5 py-2 rounded-lg text-sm font-semibold transition-all text-gray-400 hover:text-white";
+      coupleInputs.classList.remove("hidden"); personalInputs.classList.add("hidden");
+      formTitle.textContent = "Ma Trận Hợp Điểm Cặp Đôi";
+    });
+
+    btnSubmit.addEventListener("click", () => {
+      let matrixResult = null; let headingText = "";
+      if (currentMode === "personal") {
+        const name = document.getElementById("pName").value.trim(); const dob = document.getElementById("pDob").value;
+        if (!name || !dob) { alert("Vui lòng điền đủ thông tin!"); return; }
+        matrixResult = calculateMatrix(dob); headingText = `Ma Trận Cá Nhân: ${name}`;
+      } else {
+        const nameA = document.getElementById("cAName").value.trim(); const dobA = document.getElementById("cADob").value;
+        const nameB = document.getElementById("cBName").value.trim(); const dobB = document.getElementById("cBDob").value;
+        if (!nameA || !dobA || !nameB || !dobB) { alert("Vui lòng điền đủ thông tin cả 2 người!"); return; }
+        const m1 = calculateMatrix(dobA); const m2 = calculateMatrix(dobB);
+        matrixResult = {
+          A: reduceNumber(m1.A + m2.A), B: reduceNumber(m1.B + m2.B), C: reduceNumber(m1.C + m2.C), D: reduceNumber(m1.D + m2.D), E: reduceNumber(m1.E + m2.E),
+          N10: reduceNumber(m1.N10 + m2.N10), N30: reduceNumber(m1.N30 + m2.N30), N50: reduceNumber(m1.N50 + m2.N50), N70: reduceNumber(m1.N70 + m2.N70),
+          N5: reduceNumber(m1.N5 + m2.N5), N15: reduceNumber(m1.N15 + m2.N15), N25: reduceNumber(m1.N25 + m2.N25), N35: reduceNumber(m1.N35 + m2.N35),
+          N45: reduceNumber(m1.N45 + m2.N45), N55: reduceNumber(m1.N55 + m2.N55), N65: reduceNumber(m1.N65 + m2.N65), N75: reduceNumber(m1.N75 + m2.N75),
+          LineBase: reduceNumber(m1.LineBase + m2.LineBase), LoveMid: reduceNumber(m1.LoveMid + m2.LoveMid), LoveEnd: reduceNumber(m1.LoveEnd + m2.LoveEnd),
+          MoneyMid: reduceNumber(m1.MoneyMid + m2.MoneyMid), MoneyEnd: reduceNumber(m1.MoneyEnd + m2.MoneyEnd)
+        };
+        headingText = `Kết Nối: ${nameA} ✧ ${nameB}`;
+      }
+
+      if (matrixResult) {
+        document.getElementById("resultHeading").textContent = headingText;
+        document.getElementById("svgNodeA").textContent = matrixResult.A;
+        document.getElementById("svgNodeB").textContent = matrixResult.B;
+        document.getElementById("svgNodeC").textContent = matrixResult.C;
+        document.getElementById("svgNodeD").textContent = matrixResult.D;
+        document.getElementById("svgNodeE").textContent = matrixResult.E;
+        document.getElementById("svgNode10").textContent = matrixResult.N10;
+        document.getElementById("svgNode30").textContent = matrixResult.N30;
+        document.getElementById("svgNode50").textContent = matrixResult.N50;
+        document.getElementById("svgNode70").textContent = matrixResult.N70;
+        document.getElementById("svgNode5").textContent = matrixResult.N5;
+        document.getElementById("svgNode15").textContent = matrixResult.N15;
+        document.getElementById("svgNode25").textContent = matrixResult.N25;
+        document.getElementById("svgNode35").textContent = matrixResult.N35;
+        document.getElementById("svgNode45").textContent = matrixResult.N45;
+        document.getElementById("svgNode55").textContent = matrixResult.N55;
+        document.getElementById("svgNode65").textContent = matrixResult.N65;
+        document.getElementById("svgNode75").textContent = matrixResult.N75;
+        document.getElementById("svgNodeLineBase").textContent = matrixResult.LineBase;
+        document.getElementById("svgNodeLoveMid").textContent = matrixResult.LoveMid;
+        document.getElementById("svgNodeLoveEnd").textContent = matrixResult.LoveEnd;
+        document.getElementById("svgNodeMoneyMid").textContent = matrixResult.MoneyMid;
+        document.getElementById("svgNodeMoneyEnd").textContent = matrixResult.MoneyEnd;
+
+        // DỰNG HỆ THỐNG CÂU HỎI BIẾN ĐỔI THEO SỐ THỰC TẾ
+        buildDynamicAccordion(matrixResult);
+        formSection.classList.add("hidden"); resultSection.classList.remove("hidden");
+      }
+    });
+
+    btnBack.addEventListener("click", () => { formSection.classList.remove("hidden"); resultSection.classList.add("hidden"); });
+
+    // HÀM TẠO NỘI DUNG BIẾN ĐỔI ĐỘNG THEO CON SỐ ĐÃ TÍNH ĐƯỢC
+    function buildDynamicAccordion(matrix) {
+      accordionContainer.innerHTML = "";
+
+      const arcA = arcanaDatabase[matrix.A] || { keywords: "Ẩn số", desc: "Đang cập nhật...", loveStyle: "Đang cập nhật..." };
+      const arcB = arcanaDatabase[matrix.B] || { keywords: "Ẩn số", desc: "Đang cập nhật...", loveStyle: "Đang cập nhật..." };
+      const arcC = arcanaDatabase[matrix.C] || { keywords: "Ẩn số", desc: "Đang cập nhật...", loveStyle: "Đang cập nhật..." };
+      const arcD = arcanaDatabase[matrix.D] || { keywords: "Ẩn số", desc: "Đang cập nhật...", loveStyle: "Đang cập nhật..." };
+      const arcE = arcanaDatabase[matrix.E] || { keywords: "Ẩn số", desc: "Đang cập nhật...", loveStyle: "Đang cập nhật..." };
+      const arcLove = arcanaDatabase[matrix.LoveMid] || { keywords: "Ẩn số", desc: "Đang cập nhật...", loveStyle: "Đang cập nhật..." };
+
+      let structure = [];
+
+      if (currentMode === "personal") {
+        structure = [
+          {
+            category: "1. Trục Nhận Thức (Cái Tôi & Gốc Rễ)",
+            questions: [
+              { q: "Giá trị không thỏa hiệp: 3 điều gì là quan trọng nhất đối với bạn lúc này?", a: `Dựa vào năng lượng Bản Ngã mang số [${matrix.A} - ${arcA.keywords}]: Tính chất cốt lõi của bạn đòi hỏi: ${arcA.desc} Nếu thiếu đi sự tự chủ hoặc bị áp đặt ranh giới này, bạn sẽ ngay lập tức phản kháng.` },
+              { q: "Hình ảnh phản chiếu: Khi nhìn vào gương, bạn thực sự thấy ai?", a: `Tâm hồn bạn định vị ở số [${matrix.E} - ${arcE.keywords}]. Năng lượng trung tâm này phản chiếu bạn là một người có bản tính: ${arcE.desc} Hãy học cách đồng nhất bản ngã bên ngoài và nội tâm bên trong.` },
+              { q: "Vết cắt quá khứ: Sự kiện/mối quan hệ cũ nào nhào nặn nên cơ chế phòng thủ hiện tại?", a: `Nằm ở đỉnh Nghiệp quả tuổi già [Số ${matrix.D} - ${arcD.keywords}]. Quá khứ của bạn mang bài học liên quan đến: ${arcD.desc} Những va vấp cũ làm bạn hình thành lớp màng bảo vệ, khiến bạn luôn khao khát tự nâng cấp bản thân để tìm lại sự tôn trọng từ xung quanh.` }
+            ]
+          },
+          {
+            category: "2. Trục Thực Tế (Năng Lực & Tài Sản)",
+            questions: [
+              { q: "Vũ khí sắc bén nhất: Đâu là thế mạnh làm nên vị thế của bạn?", a: `Sức mạnh tài năng thiên bẩm của bạn được kích hoạt từ đỉnh [Số ${matrix.B} - ${arcB.keywords}]: Bạn sở hữu thế mạnh vượt trội về: ${arcB.desc} Hãy tận dụng triệt để tư duy này.` },
+              { q: "Điểm đòn bẩy tài chính/sự nghiệp: Bạn nên bám vào đâu để tự lập sớm?", a: `Trục vật chất của bạn gọi tên [Số ${matrix.C} - ${arcC.keywords}]. Cơ hội làm chủ tài chính và tạo nên những sản phẩm/portfolio giá trị nằm ở việc ứng dụng tính chất: ${arcC.desc}` }
+            ]
+          }
+        ];
+      } else {
+        structure = [
+          {
+            category: "1. Bản chất kết nối định mệnh",
+            questions: [
+              { q: "Hai người đến với nhau để học bài học gì?", a: `Ma trận hợp điểm tại Tâm gọi tên con số [${matrix.E} - ${arcE.keywords}]. Bài học lớn nhất của mối quan hệ này là học cách làm chủ và chuyển hóa năng lượng: ${arcE.desc} Hai người là tấm gương phản chiếu trực diện cái tôi của nhau.` },
+              { q: "Đây là duyên ngắn hạn hay có tiềm năng đồng hành lâu dài?", a: `Nhìn vào sự giao thoa tổng thể, trục định mệnh mang mã sóng số [${matrix.E}]. Nếu cả hai không chịu hạ thấp cái tôi để dung hòa bản tính "${arcE.keywords}", kết nối này sẽ liên tục xảy ra xung đột lặp đi lặp lại.` }
+            ]
+          },
+          {
+            category: "2. Cảm xúc trong kết nối",
+            questions: [
+              { q: "Mỗi người thể hiện tình cảm theo cách nào và ai lưu luyến sâu hơn?", a: `Điểm chạm cung Tình Duyên mang năng lượng số [${matrix.LoveMid} - ${arcLove.keywords}]. Đặc trưng cảm xúc tại đây biểu thị: ${arcLove.loveStyle} Phía chịu ảnh hưởng bởi trục nghiệp quả [Số ${matrix.D}] thường sẽ là người giữ dòng ký ức cũ dai dẳng và suy diễn nhiều hơn khi xa nhau.` },
+              { q: "Yêu bằng cảm xúc hay lý trí nhiều hơn?", a: `Sự kết hợp giữa số Tâm [${matrix.E}] và số Tình duyên [${matrix.LoveMid}] chỉ ra rằng: Kết nối này vận hành cực kỳ nặng tính cảm xúc ngầm thuộc về tiềm thức, dù bên ngoài cả hai luôn cố thể hiện sự sòng phẳng, bất cần.` }
+            ]
+          },
+          {
+            category: "3. Khả năng giao tiếp & Điểm nghẽn",
+            questions: [
+              { q: "Những hiểu lầm nào dễ xảy ra nhất giữa hai người?", a: `Điểm nghẽn giao tiếp nằm ở sự va chạm giữa đỉnh Bản ngã [Số ${matrix.A}] và Tâm [Số ${matrix.E}]. Khi năng lượng đi xuống thể tiêu cực, hai người dễ dùng sự im lặng trừng phạt hoặc những lời thách thức làm tổn thương tử huyệt lòng tự trọng của đối phương.` },
+              { q: "Điều gì khiến cả hai dễ ngắt kết nối đột ngột?", a: `Chính là sự trỗi dậy của tính chất tiêu cực từ số [${matrix.E}]. Sự tự ái, cảm giác vị thế cá nhân bị đe dọa hoặc thấy mình không nhận được sự chú ý tuyệt đối sẽ lập tức kích hoạt cơ chế đóng băng liên lạc.` }
+            ]
+          },
+          {
+            category: "4. Khi xảy ra chia xa & Tái kết nối",
+            questions: [
+              { q: "Khả năng tái kết nối có tồn tại không và cần thay đổi điều gì?", a: `Cung Tình duyên của hai người vẫn giữ số [${matrix.LoveMid}]. Cơ hội kết nối lại luôn tồn tại vì sợi dây nghiệp quả chưa cắt đứt hoàn toàn. Tuy nhiên, nếu muốn nói chuyện lại, bắt buộc phải thay đổi vết xe đổ: ${arcLove.loveStyle}` }
+            ]
+          }
+        ];
+      }
+
+      // Xây dựng giao diện Accordion từ cấu trúc dữ liệu động
+      structure.forEach((cat) => {
+        const catCard = document.createElement("div");
+        catCard.className = "bg-gray-900 bg-opacity-40 p-5 rounded-2xl border border-gray-800/80 mystic-glow";
+
+        const catTitle = document.createElement("h3");
+        catTitle.className = "text-sm font-bold text-yellow-500 uppercase tracking-widest border-b border-gray-800 pb-3 mb-3 font-serif";
+        catTitle.textContent = cat.category;
+        catCard.appendChild(catTitle);
+
+        const itemsSpace = document.createElement("div");
+        itemsSpace.className = "divide-y divide-gray-800/60";
+
+        cat.questions.forEach(item => {
+          const itemWrapper = document.createElement("div");
+          itemWrapper.className = "accordion-item py-1";
+
+          const clickHeader = document.createElement("button");
+          clickHeader.className = "w-full flex justify-between items-center py-3 text-left text-gray-200 hover:text-white font-medium text-sm gap-4 transition-colors focus:outline-none";
+          clickHeader.innerHTML = `
+            <span>${item.q}</span>
+            <svg class="chevron w-4 h-4 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          `;
+
+          const contentBody = document.createElement("div");
+          contentBody.className = "accordion-content text-xs md:text-sm text-gray-400 leading-relaxed pl-1 whitespace-pre-line";
+          contentBody.textContent = item.a;
+
+          clickHeader.addEventListener("click", () => {
+            const isActive = itemWrapper.classList.contains("active");
+            catCard.querySelectorAll(".accordion-item").forEach(el => el.classList.remove("active"));
+            if (!isActive) itemWrapper.classList.add("active");
+          });
+
+          itemWrapper.appendChild(clickHeader); itemWrapper.appendChild(contentBody);
+          itemsSpace.appendChild(itemWrapper);
+        });
+
+        catCard.appendChild(itemsSpace);
+        accordionContainer.appendChild(catCard);
+      });
+
+      // Bảng tra nhanh trực quan ở dưới cùng
+      const summaryCard = document.createElement("div");
+      summaryCard.className = "bg-gradient-to-br from-gray-900 to-purple-950/20 p-5 rounded-2xl border border-purple-900/40";
+      summaryCard.innerHTML = `
+        <h3 class="text-sm font-bold text-purple-400 uppercase tracking-widest border-b border-purple-900/60 pb-3 mb-3 font-serif">✧ Các Chỉ Số Gốc Của Lần Tra Này</h3>
+        <div class="space-y-2 text-xs text-gray-300">
+          <p><strong class="text-blue-400">[Đỉnh Bản Ngã - Số ${matrix.A}]:</strong> ${arcA.keywords}</p>
+          <p><strong class="text-purple-400">[Đỉnh Tài Năng - Số ${matrix.B}]:</strong> ${arcB.keywords}</p>
+          <p><strong class="text-red-400">[Đỉnh Vật Chất - Số ${matrix.C}]:</strong> ${arcC.keywords}</p>
+          <p><strong class="text-green-400">[Đỉnh Nghiệp Lực - Số ${matrix.D}]:</strong> ${arcD.keywords}</p>
+          <p><strong class="text-yellow-500">[Tâm Ma Trận - Số ${matrix.E}]:</strong> ${arcE.keywords}</p>
+          <p><strong class="text-rose-400">[Duyên Nợ Cặp Đôi - Số ${matrix.LoveMid}]:</strong> ${arcLove.keywords}</p>
+        </div>
+      `;
+      accordionContainer.appendChild(summaryCard);
+    }
+  </script>
+</body>
+</html>
